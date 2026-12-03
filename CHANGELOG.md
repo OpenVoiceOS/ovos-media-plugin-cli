@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1a1](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.1a1) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.0a2...1.0.1a1)
+
+**Merged pull requests:**
+
+- fix: serve the ovos\_audio\_simple backend type in legacy ovos-audio [\#24](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.0a2](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.0a2) (2026-12-03)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.0a1...1.0.0a2)
