@@ -107,10 +107,16 @@ class CLIOldAudioService(CLIBaseService, AudioBackend):
             self.ocp_error()
 
 
+# The simple, ovos_simple and ovos_audio_simple types belong to the retired
+# ovos-audio-plugin-simple; the default mycroft.conf still names
+# ovos_audio_simple, so this plugin serves those backend entries.
+LEGACY_TYPES = ('cli', 'ovos_cli', 'simple', 'ovos_simple', 'ovos_audio_simple')
+
+
 def load_service(base_config, bus):
     backends = base_config.get('backends', {})
     services = [(b, backends[b]) for b in backends
-                if backends[b].get('type') in ['cli', 'ovos_cli'] and
+                if backends[b].get('type') in LEGACY_TYPES and
                 backends[b].get('active', True)]
     instances = [CLIOldAudioService(s[1], bus, s[0]) for s in services]
     if len(instances) == 0:
