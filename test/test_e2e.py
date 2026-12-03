@@ -19,7 +19,7 @@ blocking-style backend, unrelated to the natural-end fix under test.
 What *is* reliably observable, and is what natural-end-of-media needs to
 prove: once the real ffplay process exits on its own (no stop() ever
 called), MediaState reaches END_OF_MEDIA and the backend's own bookkeeping
-(``_is_playing``, ``_now_playing``) settles correctly. Pause/resume of the
+(``_is_playing``, ``get_track_position()``) settles correctly. Pause/resume of the
 real subprocess is additionally verified directly against the backend
 (SIGSTOP/SIGCONT hitting the actual ffplay process), since that path does
 not depend on the dispatcher queue.
@@ -88,12 +88,6 @@ class _EnvPatch:
             os.environ.pop(self.key, None)
 
 
-@unittest.skip(
-    "predates the MediaBackend v2 template: OCPPlayerHarness/OCPMediaPlayer "
-    "still drive the v1 contract (ocp_start/ocp_stop, _now_playing, "
-    "MediaState bus messages) this plugin no longer emits. Needs a v2-aware "
-    "ovoscope harness release before re-enabling."
-)
 @unittest.skipUnless(HAVE_HARNESS, "ovoscope[media] not installed")
 @unittest.skipUnless(HAVE_FFPLAY, "ffplay binary not installed")
 class TestCLIEndToEnd(unittest.TestCase):
@@ -155,8 +149,8 @@ class TestCLIEndToEnd(unittest.TestCase):
                 time.sleep(0.05)
 
             h.assert_media_state(MediaState.END_OF_MEDIA)
-            self.assertIsNone(h.backend._now_playing,
-                              "backend did not clear _now_playing on natural end")
+            self.assertIsNone(h.backend.get_track_position(),
+                              "backend still reports a position after the natural end")
             self.assertFalse(h.backend._is_playing)
 
     def test_backend_is_the_real_cli_plugin(self):

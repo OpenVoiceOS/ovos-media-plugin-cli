@@ -23,10 +23,7 @@ Homepage = "https://github.com/OpenVoiceOS/ovos-media-plugin-cli"
 [project.optional-dependencies]
 test = [
     "pytest",
-    # end-to-end harness: drives the real backend through a real OCPMediaPlayer.
-    # [media] (the OCPPlayerHarness) lands in ovoscope 0.20.x; floor-pin so pip
-    # resolves it without --pre once published.
-    "ovoscope[media]>=0.20.0a1",
+    "ovoscope[media]>=1.13.0a1",
 ]
 
 [project.entry-points."opm.media.audio"]
