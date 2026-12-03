@@ -32,7 +32,7 @@ With this config, the plugin runs `ffplay -nodisp -autoexit <uri>` for each trac
 
 1. Put the `media` block in `~/.config/mycroft/mycroft.conf`.
 2. Give the entry the `module` key with the entry-point name `ovos-media-audio-plugin-cli`.
-3. Name the backend in `preferred_audio_services`. ovos-media accepts the key of an `audio_players` entry, one of its `aliases`, or the entry-point name of the plugin. An entry with `aliases` keeps only those names, so the example puts `cli` in its `aliases`.
+3. Name the backend in `preferred_audio_services`. ovos-media accepts the key of an `audio_players` entry or one of its `aliases`. The entry-point name of the plugin works only for an entry with no `aliases`, and for a plugin with no entry. The match is case-sensitive. In the example, `cli` matches the entry key.
 4. Restart ovos-media. It reads the `audio_players` entries once at start-up.
 
 The ovos-media [Configuration reference](https://github.com/OpenVoiceOS/ovos-media/blob/dev/docs/configuration.md) describes the `media` block in full.
