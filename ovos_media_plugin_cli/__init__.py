@@ -88,7 +88,7 @@ class CLIBaseService(MediaBackend):
         self.ts = time.time()
         self.report(PlaybackEvent.TRACK_START)
 
-    def on_track_end(self, error=None, uri=None):
+    def on_track_end(self, error=None, uri=None, seq=None):
         """The exit callback: the play() loop falls through here whenever
         the player process is no longer running, for any reason - it ended
         naturally, it was told to stop, or it (or spawning it) failed.
@@ -98,13 +98,28 @@ class CLIBaseService(MediaBackend):
         END_OF_MEDIA, and a non-None ``error`` (a nonzero subprocess exit
         code, or a spawn failure) always wins as ERROR - see
         ``report_track_end``'s docstring.
+
+        A loop whose play turn ``seq`` a newer play() took still reports
+        the end of its own track, and leaves the state of the newer track.
         """
-        self._is_playing = False
-        self._paused = False
-        self.process = None
-        self._stop_signal = False
-        self.ts = 0
+        self._release_turn(seq)
         self.report_track_end(uri=uri or self._uri, error=error)
+
+    def _release_turn(self, seq):
+        """Reset the player state if play turn ``seq`` is still current.
+
+        The check and the reset hold the lock that a start takes, so a
+        play() cannot start between them. Returns whether it reset.
+        """
+        with self._start_lock:
+            if seq is not None and seq != self._play_seq:
+                return False
+            self._is_playing = False
+            self._paused = False
+            self.process = None
+            self._stop_signal = False
+            self.ts = 0
+            return True
 
     # player internals
     def _get_track(self, track_data):
@@ -263,7 +278,7 @@ class CLIBaseService(MediaBackend):
         if error is None and returncode:
             error = f"player process exited with code {returncode}"
 
-        self.on_track_end(error=error, uri=track_uri)
+        self.on_track_end(error=error, uri=track_uri, seq=seq)
 
     def _stop(self):
         """ Perform the actual stop; called by the base ``stop()``. """
