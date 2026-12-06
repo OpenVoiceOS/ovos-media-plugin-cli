@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2a1](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.2a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.1a2...1.0.2a1)
+
+**Merged pull requests:**
+
+- fix: a late end of the old track keeps the state of the current track [\#32](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/32) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.1a2](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.1a2) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.1a1...1.0.1a2)
