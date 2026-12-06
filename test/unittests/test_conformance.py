@@ -36,7 +36,9 @@ class HeldProcess(FakeProcess):
         return self._returncode is None and self._pending is None
 
     def poll(self):
-        if self._pending is not None and self._reaped.is_set():
+        if self._pending is not None:
+            # no timed wait: the plugin gives up on a player after 10 polls
+            self._reaped.wait()
             if self._pending_polled:
                 self._returncode = self._pending
             self._pending_polled = True
@@ -84,16 +86,19 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
         self._first_track_ends_in_switch = False
         self.old_player_gone = threading.Event()
         self.old_player_gone.set()
+        self.spawned = threading.Event()
         RecordingThread.started = []
         for target, fake in (("play_audio", self._spawn),
                              ("Thread", RecordingThread)):
             patcher = patch.object(ovos_media_plugin_cli, target, fake)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.addCleanup(self._end_threads)
         super().setUp()
+        # after setUp, so that it runs before the shutdown of the backend
+        self.addCleanup(self._end_threads)
 
     def _end_threads(self):
+        self.old_player_gone.set()
         for process in self.processes:
             if process.hold is not None:
                 process.hold.set()
@@ -103,12 +108,15 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
             assert not thread.is_alive(), f"{thread.name} still runs"
 
     def _spawn(self, uri, play_cmd):
-        if self._spawn_fails:
-            self._spawn_fails = False
-            return None
-        process = HeldProcess(self.old_player_gone)
-        self.processes.append(process)
-        return process
+        try:
+            if self._spawn_fails:
+                self._spawn_fails = False
+                return None
+            process = HeldProcess(self.old_player_gone)
+            self.processes.append(process)
+            return process
+        finally:
+            self.spawned.set()
 
     def make_backend(self):
         return CLIAudioService({"command": "fake-player"}, bus=FakeBus())
@@ -133,7 +141,11 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
             first.hold = threading.Event()
             first.exit(0)
             assert first.at_hold.wait(self.event_timeout), "loop A did not poll"
-        return super().start(uri)
+        # TRACK_START comes before the player exists (issue 26)
+        self.spawned.clear()
+        mark = super().start(uri)
+        assert self.spawned.wait(self.event_timeout), "no player was spawned"
+        return mark
 
     def late_event_from(self, uri):
         self.processes[0].hold.set()
@@ -148,7 +160,7 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
         if not (self.processes and self.processes[-1].running):
             ended.append(last)
         for thread in ended:
-            thread.join(1)
+            thread.join(self.event_timeout)
             assert not thread.is_alive(), f"play loop {thread.name} did not end"
 
     @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media-plugin-cli#26: "
