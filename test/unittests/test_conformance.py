@@ -171,7 +171,7 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
         self.backend._stop = release_then_stop
         super().test_stop_during_track_switch_reports_only_stopped()
 
-    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media-plugin-cli#NEW: "
+    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media-plugin-cli#30: "
                        "the late end of an old track clears the state of the "
                        "current track, so stop() does nothing")
     def test_stop_after_late_end_stops_current_track(self):
