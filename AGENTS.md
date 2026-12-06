@@ -13,7 +13,8 @@ Command-line player plugin. It runs a player such as sox `play`, `mpg123` or a c
 | `ovos_media_plugin_cli/version.py` | Version block. The release automation writes it. |
 | `pyproject.toml` | Metadata and entry points |
 | `test/unittests/` | Unit tests. Some start `true` or `sleep` as the player. |
-| `test/test_e2e.py` | End-to-end test with ovoscope (skipped, issue #22) |
+| `test/test_e2e.py` | End-to-end test with ovoscope and a real `ffplay` |
+| `test/unittests/test_conformance.py` | ovoscope MediaBackend conformance harness |
 | `docs/` | User docs, start at `docs/index.md` |
 
 ## Setup and test

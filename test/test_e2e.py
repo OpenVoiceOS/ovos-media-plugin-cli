@@ -2,27 +2,13 @@
 ``OCPMediaPlayer`` on a FakeBus via ovoscope's media harness, using a real
 CLI player (``ffplay``) against a short, real wav file.
 
-A note on what this harness *can't* observe for this plugin: the CLI
-backend's ``play()`` is a blocking call by design (it owns the subprocess
-wait loop; production runs it on its own thread). Tracing confirmed
-``OCPPlayerHarness`` dispatches bus messages through a single
-"ocp-dispatcher" worker thread, and ``adapter.play(uri)`` - including the
-backend's full blocking wait loop - runs synchronously *on that worker*
-before ``OCPMediaPlayer.play()``'s own trailing ``set_player_state(PLAYING)``
-executes. Because the dispatcher is single-threaded, a `pause`/`resume`/
-`stop` bus message queued *while* that worker is still inside the blocking
-`play()` call is not processed until `play()` returns - so a genuine
-mid-playback PAUSED round trip through the full bus is not observable here;
-that is a pre-existing ovos-media/harness interaction specific to a
-blocking-style backend, unrelated to the natural-end fix under test.
-
-What *is* reliably observable, and is what natural-end-of-media needs to
-prove: once the real ffplay process exits on its own (no stop() ever
-called), MediaState reaches END_OF_MEDIA and the backend's own bookkeeping
-(``_is_playing``, ``_now_playing``) settles correctly. Pause/resume of the
-real subprocess is additionally verified directly against the backend
-(SIGSTOP/SIGCONT hitting the actual ffplay process), since that path does
-not depend on the dispatcher queue.
+The backend's ``play()`` returns at once and the play loop runs on its own
+thread, so the harness sees the track end only through the reported events
+and the backend state. What natural-end-of-media needs to prove: once the
+real ffplay process exits on its own (no stop() ever called), MediaState reaches END_OF_MEDIA and the backend's own bookkeeping
+(``_is_playing``, ``get_track_position()``) settles correctly. Pause/resume of
+the real subprocess is verified directly against the backend (SIGSTOP/SIGCONT
+hitting the actual ffplay process).
 
 The player command is real ``ffplay`` (``-nodisp -autoexit``, pointed at
 ``SDL_AUDIODRIVER=dummy`` so no sound card is required) playing a short
@@ -42,7 +28,7 @@ import wave
 
 try:
     from ovoscope import OCPPlayerHarness
-    from ovos_utils.ocp import MediaEntry, MediaState, PlaybackType, PlayerState
+    from ovos_utils.ocp import MediaEntry, MediaState, PlaybackType
     HAVE_HARNESS = True
 except Exception:
     HAVE_HARNESS = False
@@ -88,12 +74,6 @@ class _EnvPatch:
             os.environ.pop(self.key, None)
 
 
-@unittest.skip(
-    "predates the MediaBackend v2 template: OCPPlayerHarness/OCPMediaPlayer "
-    "still drive the v1 contract (ocp_start/ocp_stop, _now_playing, "
-    "MediaState bus messages) this plugin no longer emits. Needs a v2-aware "
-    "ovoscope harness release before re-enabling."
-)
 @unittest.skipUnless(HAVE_HARNESS, "ovoscope[media] not installed")
 @unittest.skipUnless(HAVE_FFPLAY, "ffplay binary not installed")
 class TestCLIEndToEnd(unittest.TestCase):
@@ -155,8 +135,8 @@ class TestCLIEndToEnd(unittest.TestCase):
                 time.sleep(0.05)
 
             h.assert_media_state(MediaState.END_OF_MEDIA)
-            self.assertIsNone(h.backend._now_playing,
-                              "backend did not clear _now_playing on natural end")
+            self.assertIsNone(h.backend.get_track_position(),
+                              "backend still reports a position after the natural end")
             self.assertFalse(h.backend._is_playing)
 
     def test_backend_is_the_real_cli_plugin(self):
