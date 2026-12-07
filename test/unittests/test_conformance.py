@@ -174,9 +174,6 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
     def test_failed_start_reports_no_track_start(self):
         super().test_failed_start_reports_no_track_start()
 
-    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media-plugin-cli#19: "
-                       "a stop during the start of a switched track reports "
-                       "END_OF_MEDIA")
     def test_stop_during_track_switch_reports_only_stopped(self):
         """The old player exits only after stop() is called."""
         self.old_player_gone.clear()
