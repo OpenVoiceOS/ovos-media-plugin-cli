@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3a1](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.3a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.2a3...1.0.3a1)
+
+**Merged pull requests:**
+
+- fix: report TRACK\_START after the player process started [\#40](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/40) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.2a3](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.2a3) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.2a2...1.0.2a3)
