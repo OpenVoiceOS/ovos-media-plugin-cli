@@ -32,6 +32,8 @@ The plugin never sends playback state on the message bus. It calls `self.report(
 
 Each `play()` call runs the player on its own thread and watches its own process. A later `play()` takes over: it stops the earlier process, and the earlier thread then reports nothing.
 
+A track can end by itself while a later `play()` starts. Its thread then reports the end of its own track late, and a `stop()` for the later track does not change that report: the thread reports `END_OF_MEDIA` for a player that exited with code 0, and `STOPPED` only when the thread stopped the player for a stop request.
+
 ## Reference
 
 | Event | When | Code |
