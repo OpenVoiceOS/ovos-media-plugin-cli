@@ -1,72 +1,50 @@
 # ovos-media-plugin-cli
+<!-- agent-hint
+covers: what the plugin does, install, the smallest working config, links into docs/
+source: pyproject.toml, ovos_media_plugin_cli/__init__.py
+generated: no
+verify: grep -q '^ovos-media-audio-plugin-cli = ' pyproject.toml && grep -q '"module": "ovos-media-audio-plugin-cli"' README.md && grep -q 'self.config.get("command") or self.config.get("play_cmd")' ovos_media_plugin_cli/__init__.py && python3 -c "import json,re; [json.loads(b) for b in re.findall(r'\x60\x60\x60json\n(.*?)\x60\x60\x60', open('README.md').read(), re.S)]"
+see: docs/index.md
+-->
 
-Generic **command-line playback** plugin for
-[ovos-media](https://github.com/OpenVoiceOS/ovos-media) — and the legacy
-`ovos-audio` service.
-
-It plays a track by shelling out to a CLI media player. You can point it at **any**
-command-line player; if you don't, it auto-detects the best available one for your
-platform.
-
-- **Explicit command** — set `command` (e.g. `"mpv --no-terminal"`,
-  `"cvlc --play-and-exit"`, `"ffplay -nodisp -autoexit"`); the track URI is appended
-  as the final argument.
-- **Auto-detect** (default) — when no command is set, the plugin picks the best
-  available player via `shutil.which`, per platform: `sox` (`play`) is preferred,
-  then `mpg123`/`paplay`/`aplay` on Linux, `afplay` on macOS.
-
-Pause/resume use process signals (`SIGSTOP`/`SIGCONT`); stop terminates the child.
+This plugin plays audio with a command-line player. It runs the player as a subprocess and adds the track URI as the last argument. You can set the player command, or let the plugin find one on the system: sox `play`, `mpg123`, `paplay` or `aplay` on Linux, and `afplay` on macOS. [ovos-media](https://github.com/OpenVoiceOS/ovos-media) loads it as an audio backend. The legacy `ovos-audio` service loads it as an audio service.
 
 ## Install
 
 ```bash
-pip install ovos-media-plugin-cli
+uv pip install --prerelease=allow ovos-media-plugin-cli
 ```
 
-`sox` is recommended for the widest format/URL coverage when relying on auto-detect.
+Real playback needs a command-line player on the system. See [System requirements](docs/requirements.md).
 
-## Configuration
+## Smallest config
 
-New `ovos-media`:
+Put this block in `~/.config/mycroft/mycroft.conf`:
 
 ```json
 {
   "media": {
-    "preferred_audio_services": ["mplayer", "vlc", "cli"],
+    "preferred_audio_services": ["cli"],
     "audio_players": {
-      "cli": {
-        "module": "ovos-media-audio-plugin-cli",
-        "aliases": ["Command line", "CLI Player"],
-        "active": true,
-        "command": "mpv --no-terminal"
-      }
+      "cli": {"module": "ovos-media-audio-plugin-cli", "command": "mpv --no-terminal"}
     }
   }
 }
 ```
 
-Omit `command` to auto-detect. Legacy `ovos-audio`:
+The name `cli` in `preferred_audio_services` works because the `audio_players` entry has the key `cli`. Without that entry, use the entry-point name `ovos-media-audio-plugin-cli`. Remove `command` to let the plugin find a player.
 
-```json
-{
-  "Audio": {
-    "backends": {
-      "cli": { "type": "cli", "active": true, "command": "mpv --no-terminal" }
-    }
-  }
-}
-```
+## Documentation
 
-### Keys
+| Page | What you get there |
+| :--- | :--- |
+| [Index](docs/index.md) | The reading order of all pages |
+| [System requirements](docs/requirements.md) | The players that the plugin finds, and what the tests cover |
+| [Configuration](docs/configuration.md) | Every key that the plugin reads, with its default |
+| [Playback events](docs/events.md) | Which `PlaybackEvent` the plugin reports, and when |
+| [Legacy ovos-audio](docs/legacy-audio.md) | The `mycroft.plugin.audioservice` entry point |
+| [Known limits](docs/limits.md) | Limits, with links to the open issues |
 
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `command` (alias `play_cmd`) | str | _auto-detect_ | CLI player command; the URI is appended as the last arg. |
-| `active` | bool | `true` | Enable/disable this backend instance. |
+## License
 
-## Entry points
-
-| Group | Name | Object |
-|-------|------|--------|
-| `opm.media.audio` | `ovos-media-audio-plugin-cli` | `ovos_media_plugin_cli:CLIAudioService` |
-| `mycroft.plugin.audioservice` | `ovos_cli` | `ovos_media_plugin_cli.audio` |
+Apache-2.0. See [LICENSE](LICENSE).
