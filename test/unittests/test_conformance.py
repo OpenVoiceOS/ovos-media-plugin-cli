@@ -79,6 +79,12 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
     SUPPORTS_LATE_EVENT = True
     CHECK_FAILED_START_ORDER = True
     CHECK_RESUME_NO_TRACK_START = True
+    CHECK_FAILED_START_WHILE_PLAYING = True
+    CHECK_STOP_WHILE_PAUSED = True
+    CHECK_REPLAY = True
+    REQUIRE_STOPPED = True
+    REQUIRE_PAUSED = True
+    LATE_EVENT_IS_REPORTED = True
 
     def setUp(self):
         self.processes = []
