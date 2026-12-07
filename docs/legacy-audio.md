@@ -3,7 +3,7 @@
 covers: the mycroft.plugin.audioservice entry point, its config and how it reports playback to ovos-audio
 source: pyproject.toml, ovos_media_plugin_cli/audio.py:load_service, ovos_media_plugin_cli/audio.py:CLIOldAudioService
 generated: no
-verify: grep -q '^ovos_cli = "ovos_media_plugin_cli.audio"' pyproject.toml && grep -q "in \['cli', 'ovos_cli'\]" ovos_media_plugin_cli/audio.py && grep -q "backends\[b\].get('active', True)" ovos_media_plugin_cli/audio.py && python3 -c "import json,re; [json.loads(b) for b in re.findall(r'\x60\x60\x60json\n(.*?)\x60\x60\x60', open('docs/legacy-audio.md').read(), re.S)]"
+verify: grep -q '^ovos_cli = "ovos_media_plugin_cli.audio"' pyproject.toml && grep -q "^LEGACY_TYPES = ('cli', 'ovos_cli', 'simple', 'ovos_simple', 'ovos_audio_simple')" ovos_media_plugin_cli/audio.py && grep -q "get('type') in LEGACY_TYPES" ovos_media_plugin_cli/audio.py && grep -q "backends\[b\].get('active', True)" ovos_media_plugin_cli/audio.py && python3 -c "import json,re; [json.loads(b) for b in re.findall(r'\x60\x60\x60json\n(.*?)\x60\x60\x60', open('docs/legacy-audio.md').read(), re.S)]"
 see: limits.md
 -->
 
@@ -34,7 +34,7 @@ This page tells you how to use the plugin with the legacy `ovos-audio` service i
 | Entry-point group | `mycroft.plugin.audioservice` |
 | Entry-point name | `ovos_cli`, which points to the module `ovos_media_plugin_cli.audio` |
 | Loader | `load_service(base_config, bus)` makes one `CLIOldAudioService` for each matching entry in `backends` |
-| Accepted `type` values | `cli`, `ovos_cli` |
+| Accepted `type` values | `cli`, `ovos_cli`, and the three types of the retired `ovos-audio-plugin-simple`: `simple`, `ovos_simple`, `ovos_audio_simple` |
 | `active` default | `true` |
 | Keys | `command` and `play_cmd`, the same as in [Configuration](configuration.md#plugin-keys) |
 
