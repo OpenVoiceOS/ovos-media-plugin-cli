@@ -16,7 +16,7 @@ A track that plays to its end gives this sequence:
 ```text
 load_track(uri)  -> stores the uri, returns True, reports nothing
 play()           -> starts a thread and returns at once
-                    the thread reports TRACK_START, then starts the player
+                    the thread starts the player, then reports TRACK_START
                     the player exits with code 0 -> END_OF_MEDIA(uri)
 ```
 
@@ -36,7 +36,7 @@ Each `play()` call runs the player on its own thread and watches its own process
 
 | Event | When | Code |
 | :--- | :--- | :--- |
-| `TRACK_START` | Before the plugin starts the player process. It has no `uri`. | `on_track_start` |
+| `TRACK_START` | After the player process starts. A player that does not start gives only `ERROR`. It has no `uri`. | `on_track_start` |
 | `PAUSED` | `pause()` sends `SIGSTOP`. It has no `uri`. | `pause` |
 | `RESUMED` | `resume()` sends `SIGCONT`. It has no `uri`. | `resume` |
 | `END_OF_MEDIA` | The player exits with code 0, with no stop request | `on_track_end` |

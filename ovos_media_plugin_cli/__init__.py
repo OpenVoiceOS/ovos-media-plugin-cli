@@ -240,7 +240,6 @@ class CLIBaseService(MediaBackend):
             # Replace file:// uri's with normal paths
             uri = track_uri.replace('file://', '')
 
-            self.on_track_start()
             error = None
             process = None
             try:
@@ -255,6 +254,11 @@ class CLIBaseService(MediaBackend):
                 LOG.exception(repr(e))
                 self.process = None
                 error = e
+            if error is None:
+                try:
+                    self.on_track_start()
+                except Exception:
+                    LOG.exception("TRACK_START reporter failed")
 
         # Wait for completion or stop request. Each play() runs on its own
         # thread and watches its OWN player: a newer play() (next, previous,

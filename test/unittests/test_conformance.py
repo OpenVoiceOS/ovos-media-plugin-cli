@@ -5,8 +5,8 @@ The player subprocess is a fake process that runs until the test ends it.
 import threading
 from unittest.mock import patch
 
-import pytest
 from ovos_utils.fakebus import FakeBus
+from ovos_plugin_manager.templates.media import PlaybackEvent
 from ovoscope.media_backend import MediaBackendConformanceHarness
 
 import ovos_media_plugin_cli
@@ -147,7 +147,6 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
             first.hold = threading.Event()
             first.exit(0)
             assert first.at_hold.wait(self.event_timeout), "loop A did not poll"
-        # TRACK_START comes before the player exists (issue 26)
         self.spawned.clear()
         mark = super().start(uri)
         assert self.spawned.wait(self.event_timeout), "no player was spawned"
@@ -169,10 +168,35 @@ class TestCLIAudioServiceConformance(MediaBackendConformanceHarness):
             thread.join(self.event_timeout)
             assert not thread.is_alive(), f"play loop {thread.name} did not end"
 
-    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media-plugin-cli#26: "
-                       "a failed start reports TRACK_START before ERROR")
-    def test_failed_start_reports_no_track_start(self):
-        super().test_failed_start_reports_no_track_start()
+    def test_stop_between_spawn_and_track_start(self):
+        """stop() after the player started and before TRACK_START: the
+        player ends, and the events are only STOPPED."""
+        spawn = self._spawn
+        stop_called = threading.Event()
+        stopper = threading.Thread(target=self.backend.stop, daemon=True)
+        original_stop = self.backend._stop
+
+        def stop():
+            stop_called.set()
+            return original_stop()
+
+        def spawn_then_stop(uri, play_cmd):
+            process = spawn(uri, play_cmd)
+            stopper.start()
+            assert stop_called.wait(self.event_timeout), "stop() not called"
+            return process
+
+        self.backend._stop = stop
+        mark = self.recorder.mark()
+        self.assertTrue(self.backend.load_track(self.uri_a))
+        with patch.object(ovos_media_plugin_cli, "play_audio",
+                          spawn_then_stop):
+            self.backend.play()
+            self.wait_event(PlaybackEvent.STOPPED, mark)
+            stopper.join(self.event_timeout)
+            self.settle_stop()
+        self.assertFalse(self.processes[-1].running)
+        self._assert_stop_events(self.recorder.since(mark), None)
 
     def test_stop_during_track_switch_reports_only_stopped(self):
         """The old player exits only after stop() is called."""
