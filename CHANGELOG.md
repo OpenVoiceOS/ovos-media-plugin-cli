@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.3a2](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.3a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.3a1...1.0.3a2)
+
+**Merged pull requests:**
+
+- docs: legacy audio page names all five accepted types [\#43](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/43) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: workflows read the package path ovos\_media\_plugin\_cli [\#42](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/42) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.3a1](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.3a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.2a3...1.0.3a1)
