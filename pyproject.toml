@@ -23,7 +23,7 @@ Homepage = "https://github.com/OpenVoiceOS/ovos-media-plugin-cli"
 [project.optional-dependencies]
 test = [
     "pytest",
-    "ovoscope[media]>=1.16.1a1",
+    "ovoscope[media]>=1.16.2a1",
 ]
 
 [project.entry-points."opm.media.audio"]

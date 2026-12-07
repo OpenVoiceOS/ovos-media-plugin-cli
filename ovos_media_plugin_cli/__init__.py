@@ -255,7 +255,10 @@ class CLIBaseService(MediaBackend):
                 self.process = None
                 error = e
             if error is None:
-                self.on_track_start()
+                try:
+                    self.on_track_start()
+                except Exception:
+                    LOG.exception("TRACK_START reporter failed")
 
         # Wait for completion or stop request. Each play() runs on its own
         # thread and watches its OWN player: a newer play() (next, previous,
