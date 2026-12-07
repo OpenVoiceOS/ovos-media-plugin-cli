@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2a3](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.2a3) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.2a2...1.0.2a3)
+
+**Merged pull requests:**
+
+- test: remove the xfail of a stop during a track switch [\#38](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/38) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.2a2](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.2a2) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.2a1...1.0.2a2)
