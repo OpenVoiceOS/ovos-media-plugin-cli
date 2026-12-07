@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2a2](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.2a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.2a1...1.0.2a2)
+
+**Merged pull requests:**
+
+- test: adopt the ovoscope 1.14 conformance checks [\#36](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/36) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.2a1](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.2a1) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.1a2...1.0.2a1)
