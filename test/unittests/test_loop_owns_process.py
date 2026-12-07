@@ -101,14 +101,14 @@ class TestLoopOwnsProcess(unittest.TestCase):
             loops[URI_C].join(WAIT)
             self.assertFalse(loops[URI_C].is_alive())
 
-        # The names of the ends of A and B come from a stop that the start
-        # of B overlaps (issue 19); this test pins only that C plays on.
+        # The name of the end of B comes from a stop that the start of B
+        # overlaps (issue 19).
         self.assertEqual(events, [
             (PlaybackEvent.TRACK_START, URI_A),
             (PlaybackEvent.TRACK_START, URI_B),
             (PlaybackEvent.END_OF_MEDIA, URI_B),
             (PlaybackEvent.TRACK_START, URI_C),
-            (PlaybackEvent.END_OF_MEDIA, URI_A),
+            (PlaybackEvent.STOPPED, URI_A),
             (PlaybackEvent.END_OF_MEDIA, URI_C),
         ])
 
