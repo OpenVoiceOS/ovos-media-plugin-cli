@@ -30,7 +30,7 @@ stop()           -> the thread sends SIGTERM to the player -> STOPPED(uri)
 
 The plugin never sends playback state on the message bus. It calls `self.report(...)` or `self.report_track_end(...)` from `ovos-plugin-manager`. ovos-media binds a reporter and drives its own state machine from these calls. The ovos-media page [Backend events](https://github.com/OpenVoiceOS/ovos-media/blob/dev/docs/backend-events.md) tells what the daemon does with each event.
 
-Each `play()` call runs the player on its own thread and watches its own process. A later `play()` takes over: it stops the earlier process, and the earlier thread then reports nothing.
+Each `play()` call runs the player on its own thread and watches its own process. A later `play()` takes over: it stops the earlier process, and the earlier thread then reports nothing. A loop in its stop path terminates only the player process that it started.
 
 ## Reference
 
