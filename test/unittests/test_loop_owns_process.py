@@ -4,8 +4,6 @@ import threading
 import unittest
 from unittest.mock import patch
 
-import pytest
-
 from ovos_plugin_manager.templates.media import PlaybackEvent
 from ovos_utils.fakebus import FakeBus
 
@@ -46,7 +44,6 @@ class StallingService(CLIAudioService):
 
 class TestLoopOwnsProcess(unittest.TestCase):
 
-    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media-plugin-cli#34", raises=AssertionError)
     def test_stalled_stop_path_leaves_later_player(self):
         events = []
         started = {uri: threading.Event() for uri in (URI_A, URI_B, URI_C)}
