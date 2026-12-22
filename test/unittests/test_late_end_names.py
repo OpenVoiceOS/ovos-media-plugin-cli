@@ -4,8 +4,6 @@ import threading
 import unittest
 from unittest.mock import patch
 
-import pytest
-
 from ovos_plugin_manager.templates.media import PlaybackEvent
 from ovos_utils.fakebus import FakeBus
 
@@ -38,7 +36,6 @@ class LateEndService(CLIAudioService):
 
 class TestLateEndNames(unittest.TestCase):
 
-    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media-plugin-cli#33", raises=AssertionError)
     def test_late_end_keeps_its_name_and_stop_goes_to_current(self):
         events = []
         started = {URI_A: threading.Event(), URI_B: threading.Event()}

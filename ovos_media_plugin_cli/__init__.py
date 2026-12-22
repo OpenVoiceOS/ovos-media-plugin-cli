@@ -88,22 +88,31 @@ class CLIBaseService(MediaBackend):
         self.ts = time.time()
         self.report(PlaybackEvent.TRACK_START)
 
-    def on_track_end(self, error=None, uri=None, seq=None):
+    def on_track_end(self, error=None, uri=None, seq=None, stopped=False):
         """The exit callback: the play() loop falls through here whenever
         the player process is no longer running, for any reason - it ended
         naturally, it was told to stop, or it (or spawning it) failed.
 
-        This is the ONE call site for ``report_track_end``: the base class
-        reads and clears its own explicit-stop flag to pick STOPPED vs
-        END_OF_MEDIA, and a non-None ``error`` (a nonzero subprocess exit
-        code, or a spawn failure) always wins as ERROR - see
-        ``report_track_end``'s docstring.
+        While play turn ``seq`` is current, ``report_track_end`` picks the
+        event: the base class reads and clears its own explicit-stop flag
+        to pick STOPPED vs END_OF_MEDIA, and a non-None ``error`` (a
+        nonzero subprocess exit code, or a spawn failure) always wins as
+        ERROR - see ``report_track_end``'s docstring.
 
-        A loop whose play turn ``seq`` a newer play() took still reports
-        the end of its own track, and leaves the state of the newer track.
+        A loop whose play turn a newer play() took still reports the end
+        of its own track, and leaves the state of the newer track. The
+        stop flag of the template belongs to the newer track, so this end
+        is named from what the loop saw: ``stopped`` is True when the loop
+        stopped its player for a stop signal.
         """
-        self._release_turn(seq)
-        self.report_track_end(uri=uri or self._uri, error=error)
+        if self._release_turn(seq):
+            self.report_track_end(uri=uri or self._uri, error=error)
+        elif error is not None:
+            self.report(PlaybackEvent.ERROR, error=str(error), uri=uri)
+        elif stopped:
+            self.report(PlaybackEvent.STOPPED, uri=uri)
+        else:
+            self.report(PlaybackEvent.END_OF_MEDIA, uri=uri)
 
     def _release_turn(self, seq):
         """Reset the player state if play turn ``seq`` is still current.
@@ -273,7 +282,8 @@ class CLIBaseService(MediaBackend):
             # replaced by a newer track: that one reports for itself
             return
         returncode = None
-        if self._stop_signal:
+        stopped = self._stop_signal
+        if stopped:
             # A newer track can own self.process by now. _release_turn
             # resets self.process only while this play turn is current.
             self._stop_running_process(process)
@@ -284,7 +294,7 @@ class CLIBaseService(MediaBackend):
         if error is None and returncode:
             error = f"player process exited with code {returncode}"
 
-        self.on_track_end(error=error, uri=track_uri, seq=seq)
+        self.on_track_end(error=error, uri=track_uri, seq=seq, stopped=stopped)
 
     def _stop(self):
         """ Perform the actual stop; called by the base ``stop()``. """
