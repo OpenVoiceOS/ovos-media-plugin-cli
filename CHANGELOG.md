@@ -1,8 +1,21 @@
 # Changelog
 
+## [1.0.4a1](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.4a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.3a3...1.0.4a1)
+
+**Merged pull requests:**
+
+- ci: publish the alpha when a fork pull request is merged [\#52](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/52) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: a play loop stops only its own player and names its own late end [\#50](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/pull/50) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.3a3](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.3a3) (2026-12-07)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.3a1...1.0.3a3)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.3a2...1.0.3a3)
+
+## [1.0.3a2](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/tree/1.0.3a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/compare/1.0.3a1...1.0.3a2)
 
 **Merged pull requests:**
 
