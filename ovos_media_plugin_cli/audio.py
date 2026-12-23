@@ -93,7 +93,7 @@ class CLIOldAudioService(CLIBaseService, AudioBackend):
         if self._track_start_callback:
             self._track_start_callback(self._now_playing)
 
-    def on_track_end(self, error=None, uri=None, seq=None):
+    def on_track_end(self, error=None, uri=None, seq=None, stopped=False):
         if not self._release_turn(seq):
             return
         if self._track_start_callback:
