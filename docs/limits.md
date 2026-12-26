@@ -1,9 +1,9 @@
 # Known limits
 <!-- agent-hint
-covers: the known limits of the cli plugin, each with its open issue or its code line
-source: ovos_media_plugin_cli/__init__.py, gh issue list -R OpenVoiceOS/ovos-media-plugin-cli
+covers: the limits of the plugin that a user can meet, each with its open issue when one exists
+source: ovos_media_plugin_cli/__init__.py, ovos_media_plugin_cli/audio.py, gh issue list -R OpenVoiceOS/ovos-media-plugin-cli
 generated: no
-verify: f=ovos_media_plugin_cli/__init__.py; grep -q '# Not available in this plugin' $f && grep -q 'return self.sox_play + f" --type {ext}"' $f && grep -q "if 'wav' in mime\[1\]:" $f && grep -q 'self.report(PlaybackEvent.TRACK_START)' $f
+verify: python3 docs/check_examples.py
 see: index.md
 -->
 
@@ -11,24 +11,39 @@ This page lists the limits of the plugin that a user can meet, and the issue tha
 
 ## Example
 
-```bash
-gh issue list -R OpenVoiceOS/ovos-media-plugin-cli --state open
+A player command avoids the limits of [#25](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/25) that concern the player choice:
+
+```json
+{
+  "media": {
+    "audio_players": {
+      "cli": {"module": "ovos-media-audio-plugin-cli", "command": "ffplay -nodisp -autoexit"}
+    }
+  }
+}
 ```
 
-This command prints the open issues of the repository.
+## Both services
 
-## Limits
-
-| Limit | Where | Issue |
+| Limit | What to do | Issue |
 | :--- | :--- | :--- |
-| A `pause()` during the start-up of a track that replaced another track pauses the old player and reports `PAUSED`, and then the new track plays. A `stop()` during that start-up reports `STOPPED`, but the new player starts before the `MediaBackend` template stops it. | `CLIBaseService._play_loop` | [#19](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/19) |
-| No volume ducking: `lower_volume()` and `restore_volume()` do nothing, so the track plays at full volume under speech. | `CLIBaseService.lower_volume` | none |
-| No seek. | `can_seek` is `False` | none |
-| `TRACK_START` comes before the player starts and has no `uri`. A player that fails to start gives `TRACK_START`, then `ERROR`. | `CLIBaseService.on_track_start` | [#26](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/26) |
-| With sox, the `--type` value comes from the URI text. A stream URL with no file extension gives a wrong type. | `CLIBaseService.player_cmd` | none |
-| With no sox and no `command`, a track with an unknown MIME type raises `TypeError` in the player choice. | `CLIBaseService.player_cmd` | none |
-| `https` is in the scheme list only when sox `play` is on the `PATH`, also when `command` names a player that plays `https`. | `CLIBaseService.supported_uris` | none |
-| Real playback needs a command-line player on the system. | [System requirements](requirements.md) | none |
+| A `file://` URI with percent-encoded characters, such as `%20`, does not play. The plugin does not decode them. | Send the URI with the plain path. | [#51](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/51) |
+| With `play` and no `command`, the `--type` value comes from the URI text. A stream URL with no file extension gets a wrong type. | Set `command`. | [#25](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/25) |
+| With no `play`, no `afplay` on macOS and no `command`, a track with an unknown MIME type fails. | Set `command`. | [#25](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/25) |
+| With no `command` and no `play`, the plugin can send a `HEAD` request for an `http` URI. This request has no timeout. | Set `command`. | [#25](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/25) |
+| `https` is in the scheme list only when `play` is found, also when `command` names a player that plays `https`. | Install sox. | [#25](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/25) |
+| A `pause()` during the start-up of a track that replaced another track acts on the old track, and then the new track plays. A `stop()` during that start-up lets the new player start, and then stops it. | For a pause, send it again after the new track starts. | [#19](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/19) |
+| The plugin does not lower the volume, so the track keeps its volume under speech. | none | none |
+| The reported position includes the paused time. | none | none |
+| No seek. | none | none |
+
+## Legacy ovos-audio only
+
+| Limit | What to do | Issue |
+| :--- | :--- | :--- |
+| A list of tracks does not advance by itself. At the end of a track, the next one does not start. The `repeat` option has no effect. | Send `mycroft.audio.service.next` to start the next track. | none |
+| A track that fails looks the same as a track that ends. | For a player that does not start, read the log of `ovos-audio`. | none |
+| The track information request returns an empty reply. | none | none |
 
 ---
-[← Legacy ovos-audio](legacy-audio.md) · [Home](index.md)
+[← Prev](legacy-audio.md) · [Home](index.md)

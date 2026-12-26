@@ -1,13 +1,13 @@
 # Playback events
 <!-- agent-hint
-covers: which PlaybackEvent the cli backend reports, and the cause of each one
+covers: which PlaybackEvent the ovos-media backend reports, and the cause of each one
 source: ovos_media_plugin_cli/__init__.py:CLIBaseService._play_loop, ovos_media_plugin_cli/__init__.py:CLIBaseService.on_track_end
 generated: no
-verify: f=ovos_media_plugin_cli/__init__.py; grep -q 'self.report(PlaybackEvent.TRACK_START)' $f && grep -q 'self.report(PlaybackEvent.PAUSED)' $f && grep -q 'self.report(PlaybackEvent.RESUMED)' $f && grep -q 'error = f"player process exited with code {returncode}"' $f && grep -q 'error = "failed to spawn player process"' $f
+verify: python3 docs/check_examples.py
 see: legacy-audio.md
 -->
 
-This page tells you which `PlaybackEvent` the ovos-media backend of this plugin reports, and what causes each one. The legacy `ovos_cli` service uses other callbacks; see [Legacy ovos-audio](legacy-audio.md).
+This page tells you which `PlaybackEvent` the `ovos-media` backend of this plugin reports, and what causes each one. The legacy service uses other callbacks: see [Legacy ovos-audio](legacy-audio.md).
 
 ## Example
 
@@ -20,7 +20,7 @@ play()           -> starts a thread and returns at once
                     the player exits with code 0 -> END_OF_MEDIA(uri)
 ```
 
-A track that ovos-media stops gives this sequence:
+A track that `ovos-media` stops gives this sequence:
 
 ```text
 stop()           -> the thread sends SIGTERM to the player -> STOPPED(uri)
@@ -28,27 +28,27 @@ stop()           -> the thread sends SIGTERM to the player -> STOPPED(uri)
 
 ## How the plugin reports
 
-The plugin never sends playback state on the message bus. It calls `self.report(...)` or `self.report_track_end(...)` from `ovos-plugin-manager`. ovos-media binds a reporter and drives its own state machine from these calls. The ovos-media page [Backend events](https://github.com/OpenVoiceOS/ovos-media/blob/dev/docs/backend-events.md) tells what the daemon does with each event.
+The `ovos-media` backend sends no playback state on the message bus. It calls `self.report(...)` or `self.report_track_end(...)` of the `ovos-plugin-manager` base class. `ovos-media` binds a reporter and drives its own state from these calls. The ovos-media page [Backend events](https://github.com/OpenVoiceOS/ovos-media/blob/dev/docs/backend-events.md) tells what the daemon does with each event.
 
-Each `play()` call runs the player on its own thread and watches its own process. A later `play()` takes over: it stops the earlier process, and the earlier thread then reports nothing. A loop in its stop path terminates only the player process that it started.
+Each `play()` call runs the player on its own thread, and that thread watches its own process. A later `play()` takes over: it stops the earlier process, and the earlier thread then reports nothing.
 
-A track can end by itself while a later `play()` starts. Its thread then reports the end of its own track late, and a `stop()` for the later track does not change that report: the thread reports `END_OF_MEDIA` for a player that exited with code 0, and `STOPPED` only when the thread stopped the player for a stop request.
+A track can end by itself while a later `play()` starts. Its thread then checks for that `play()`. When the `play()` takes over before the check, the thread reports nothing. When it takes over after the check, the thread reports the end of its own track late, with the URI of that track. The event tells how that track ended: `END_OF_MEDIA`, `ERROR`, or `STOPPED` when the thread stopped its player for a stop request.
 
 ## Reference
 
 | Event | When | Code |
 | :--- | :--- | :--- |
-| `TRACK_START` | After the player process starts. A player that does not start gives only `ERROR`. It has no `uri`. | `on_track_start` |
+| `TRACK_START` | After the player process starts. It has no `uri`. A player that does not start gives only `ERROR`. | `on_track_start` |
 | `PAUSED` | `pause()` sends `SIGSTOP`. It has no `uri`. | `pause` |
 | `RESUMED` | `resume()` sends `SIGCONT`. It has no `uri`. | `resume` |
-| `END_OF_MEDIA` | The player exits with code 0, with no stop request | `on_track_end` |
-| `STOPPED` | The track ends after `stop()` | `on_track_end` |
-| `ERROR` | The player exits with a code other than 0. Payload: `player process exited with code <n>` | `_play_loop` |
-| `ERROR` | The player does not start. Payload: `failed to spawn player process`, or the text of the exception | `_play_loop` |
+| `END_OF_MEDIA` | The player exits with code 0, with no stop request. | `on_track_end` |
+| `STOPPED` | The track ends after `stop()`. | `on_track_end` |
+| `ERROR` | The player exits with a code other than 0. The payload is `player process exited with code <n>`. | `on_track_end` |
+| `ERROR` | The player does not start. The payload is `failed to spawn player process`, or the text of the exception. | `on_track_end` |
 
 `END_OF_MEDIA`, `STOPPED` and `ERROR` carry the URI that the thread played, also when a later `load_track` changed the stored URI.
 
-`load_track` reports nothing. It stores the URI and returns `True`. The plugin does not check the URI before `play()`.
+`load_track` reports nothing. It stores the URI and returns `True`. The plugin does not check the URI. `play()` with no stored URI does nothing.
 
 ---
-[← Configuration](configuration.md) · [Home](index.md) · [Legacy ovos-audio →](legacy-audio.md)
+[← Prev](configuration.md) · [Home](index.md) · [Next →](legacy-audio.md)
