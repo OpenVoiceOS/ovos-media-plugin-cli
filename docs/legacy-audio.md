@@ -39,7 +39,7 @@ The plugin needs `ovos-plugin-manager>=3.2.4a1,<4.0.0`. `ovos-audio` 1.2.0 needs
 
 OCP keeps a stored copy of that list. The manual section [Select a backend](https://openvoiceos.github.io/beta-technical-manual/media-plugins/#select-a-backend) tells how to change the stored order.
 
-For each track, `ovos-audio` takes the first of these backends that supports the URI scheme:
+For each play request, `ovos-audio` reads the scheme of the first URI and takes the first of these backends that supports it:
 
 1. The backend whose name is in the utterance of the request.
 2. The `default-backend`.
@@ -66,9 +66,11 @@ The legacy class uses the same player engine as the `ovos-media` backend. It doe
 | :--- | :--- |
 | The player process starts | `_track_start_callback(uri)` |
 | The player ends or does not start | `_track_start_callback(None)` |
-| An exception stops the start | `ocp_error()`, after the call above |
+| The plugin finds no player, or the player choice raises an exception, for example for an unknown MIME type | `ocp_error()`, after the call above |
 
-A track that a later track replaces makes no call. `ovos-audio` ends the track on `_track_start_callback(None)`, so the `ocp_error()` that follows sends nothing. A track that fails looks the same as a track that ends.
+`ovos-audio` ends the track on `_track_start_callback(None)`, so the `ocp_error()` that follows sends nothing. A track that fails looks the same as a track that ends.
+
+A track that `next` or `previous` replaces while it plays makes no call. For a play request, `ovos-audio` first stops the track that plays, and that track makes the call `_track_start_callback(None)`.
 
 [Known limits](limits.md#legacy-ovos-audio-only) lists what this service does not do.
 

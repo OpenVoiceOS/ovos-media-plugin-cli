@@ -35,8 +35,7 @@ python3 docs/check_examples.py                   # docs against the source, no w
 - `audio.py` has `load_service` and no `autodetect` (`test_legacy_types.py`).
 - A playback lifecycle sends nothing on the bus (`test_natural_end.py`, `test_legacy_shim.py`).
 - `TRACK_START` comes after the player process starts, and a failed start gives only `ERROR` (`test_track_start.py`).
-
-- `play()` returns before the track ends, and a replaced track reports no end (`test_replaced_track.py`).
+- `play()` returns before the track ends, and a track that a later `play()` stops reports no end (`test_replaced_track.py`).
 - Position and length are `None` with nothing playing, and length is `-1` while a track plays (`test_playback_timestamps.py`).
 
 ## Other rules

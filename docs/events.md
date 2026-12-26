@@ -32,7 +32,7 @@ The `ovos-media` backend sends no playback state on the message bus. It calls `s
 
 Each `play()` call runs the player on its own thread, and that thread watches its own process. A later `play()` takes over: it stops the earlier process, and the earlier thread then reports nothing.
 
-A track can end by itself while a later `play()` starts. Its thread then reports the end of its own track late, with the URI of that track. The event tells how that track ended: `END_OF_MEDIA`, `ERROR`, or `STOPPED` when the thread stopped its player for a stop request.
+A track can end by itself while a later `play()` starts. Its thread then checks for that `play()`. When the `play()` takes over before the check, the thread reports nothing. When it takes over after the check, the thread reports the end of its own track late, with the URI of that track. The event tells how that track ended: `END_OF_MEDIA`, `ERROR`, or `STOPPED` when the thread stopped its player for a stop request.
 
 ## Reference
 

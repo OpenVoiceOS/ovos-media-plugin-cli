@@ -42,7 +42,7 @@ This config is for `ovos-media`. Put it in `~/.config/mycroft/mycroft.conf`:
 | `command` | none | The player command. The plugin adds the track URI as the last argument. |
 | `play_cmd` | none | Another name for `command`. |
 
-With neither key, the plugin finds a player by itself. The `audio_players` entry is optional: `ovos-media` also loads the plugin with no entry, under the name `cli`.
+With neither key, the plugin finds a player by itself. The `audio_players` entry is optional: `ovos-media` also loads the plugin with no entry, and the name `cli` in `preferred_audio_services` selects it.
 
 For the legacy `ovos-audio` service, see [Legacy ovos-audio](docs/legacy-audio.md).
 

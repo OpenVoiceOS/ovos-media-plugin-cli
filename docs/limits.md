@@ -32,7 +32,7 @@ A player command avoids the limits of [#25](https://github.com/OpenVoiceOS/ovos-
 | With no `play`, no `afplay` on macOS and no `command`, a track with an unknown MIME type fails. | Set `command`. | [#25](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/25) |
 | With no `command` and no `play`, the plugin can send a `HEAD` request for an `http` URI. This request has no timeout. | Set `command`. | [#25](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/25) |
 | `https` is in the scheme list only when `play` is found, also when `command` names a player that plays `https`. | Install sox. | [#25](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/25) |
-| A `pause()` or `stop()` during the start-up of a track that replaced another track acts on the old track. After the `pause()`, the new track plays. After the `stop()`, the new player starts and then stops. | Send the request again after the new track starts. | [#19](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/19) |
+| A `pause()` during the start-up of a track that replaced another track acts on the old track, and then the new track plays. A `stop()` during that start-up lets the new player start, and then stops it. | For a pause, send it again after the new track starts. | [#19](https://github.com/OpenVoiceOS/ovos-media-plugin-cli/issues/19) |
 | The plugin does not lower the volume, so the track keeps its volume under speech. | none | none |
 | The reported position includes the paused time. | none | none |
 | No seek. | none | none |

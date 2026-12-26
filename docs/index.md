@@ -35,7 +35,7 @@ uv pip install --prerelease=allow ovos-media ovos-media-plugin-cli
 | Page | What you get there |
 | :--- | :--- |
 | [System requirements](requirements.md) | The players that the plugin finds, the URI schemes, the controls and the tests |
-| [Configuration](configuration.md) | Every key that the plugin reads, with its default and the line that reads it |
+| [Configuration](configuration.md) | Every key that the plugin reads, with its default, and how `ovos-media` selects the backend |
 | [Playback events](events.md) | Which `PlaybackEvent` the plugin reports, and the cause of each one |
 | [Legacy ovos-audio](legacy-audio.md) | The `mycroft.plugin.audioservice` entry point, its config and its behavior |
 | [Known limits](limits.md) | What the plugin does not do, with the open issues |

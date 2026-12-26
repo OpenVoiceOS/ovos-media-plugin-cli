@@ -61,11 +61,12 @@ def strings(node):
 
 
 # config keys
-keys = [n.args[0].value for tree in (ENGINE, LEGACY) for n in ast.walk(tree)
-        if isinstance(n, ast.Call) and ast.unparse(n.func) == "self.config.get"]
+keys = {n.args[0].value: ast.unparse(n.args[1]) if len(n.args) > 1 else "none"
+        for tree in (ENGINE, LEGACY) for n in ast.walk(tree)
+        if isinstance(n, ast.Call) and ast.unparse(n.func) == "self.config.get"}
 for page in ("README.md", "docs/configuration.md"):
     rows = table(page, "Key", "Default")
-    same(f"{page} config keys", [(names(r[0])[0], r[1]) for r in rows], [(k, "none") for k in keys])
+    same(f"{page} config keys", [(names(r[0])[0], r[1]) for r in rows], list(keys.items()))
 
 # entry points
 groups = PROJECT["entry-points"]

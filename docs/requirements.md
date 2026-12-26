@@ -66,7 +66,7 @@ The scheme list depends only on sox `play`, also when `command` names another pl
 
 ## What the tests cover
 
-Some tests in `test/unittests/` start real subprocesses with `true` or `sleep` as the player. The end-to-end tests in `test/test_e2e.py` play a short WAV file through a real `ffplay` and a real `OCPMediaPlayer`. They are skipped when `ffplay` or ovoscope is not installed.
+The tests in `test/unittests/test_replaced_track.py` start real subprocesses with `sleep` as the player. The end-to-end tests in `test/test_e2e.py` play a short WAV file through a real `ffplay` and a real `OCPMediaPlayer`. They are skipped when `ffplay` or ovoscope is not installed.
 
 `test/unittests/test_conformance.py` runs the [MediaBackend conformance harness](https://github.com/OpenVoiceOS/ovoscope/blob/dev/docs/media-backend-conformance.md) of ovoscope against `CLIAudioService`, with a fake player process.
 
